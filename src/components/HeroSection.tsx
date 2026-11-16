@@ -118,15 +118,16 @@ export default function HeroSection() {
         >
           <span className="hero__connect-text">Let's Connect!</span>
           <div className="hero__connect-buttons">
-            {/* Secondary Button: LinkedIn (Icon only with existing button roll interaction) */}
+            {/* Secondary Button: LinkedIn (Label + icon with existing button roll interaction) */}
             <a
               href="https://www.linkedin.com/in/aldo-abieza/"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn--secondary btn--icon-only btn--sm"
+              className="btn btn--secondary"
               aria-label="Aldo Abieza on LinkedIn"
               title="LinkedIn"
             >
+              <span className="btn__label">Linkedin</span>
               <span className="btn__icon">
                 <span className="btn__icon-viewport">
                   <span className="btn__icon-roll">
@@ -165,14 +166,15 @@ export default function HeroSection() {
               </span>
             </a>
 
-            {/* Secondary Button: Email (Icon only with existing button roll interaction & copy feedback) */}
+            {/* Secondary Button: Email (Label + icon with existing button roll interaction & copy feedback) */}
             <button
               type="button"
               onClick={handleCopyEmail}
-              className={`btn btn--secondary btn--icon-only btn--sm btn--copy ${copied ? 'is-copied' : ''}`}
+              className={`btn btn--secondary btn--copy ${copied ? 'is-copied' : ''}`}
               aria-label={copied ? 'Email address copied to clipboard' : 'Copy Aldo Abieza email address'}
               title={copied ? 'Copied: aldo.abieza30@gmail.com' : 'Copy email (aldo.abieza30@gmail.com)'}
             >
+              <span className="btn__label">Copy Email</span>
               <span className="btn__icon">
                 <span className="btn__icon-default">
                   <span className="btn__icon-viewport">

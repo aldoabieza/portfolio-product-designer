@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CaseStudy } from '../types';
 import { CASE_STUDIES, CASE_STUDY_ORDER } from '../data/portfolioData';
@@ -21,11 +21,13 @@ interface WorkCardProps {
   key?: string;
   item: CaseStudy;
   index: number;
+  isResponsive: boolean;
   onSelectCaseStudy: (id: string) => void;
 }
 
-function WorkCard({ item, index, onSelectCaseStudy }: WorkCardProps) {
+function WorkCard({ item, index, isResponsive, onSelectCaseStudy }: WorkCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const TitleTag = isResponsive ? 'h4' : 'h3';
 
   return (
     <motion.article
@@ -49,9 +51,9 @@ function WorkCard({ item, index, onSelectCaseStudy }: WorkCardProps) {
           <span className="work-item__category">{item.category}</span>
         </div>
 
-        <h3 className="work-item__title">
+        <TitleTag className="work-item__title">
           {item.title}
-        </h3>
+        </TitleTag>
 
         <button
           className="btn btn--ghost"
@@ -127,6 +129,21 @@ function WorkCard({ item, index, onSelectCaseStudy }: WorkCardProps) {
 
 export default function WorkSection({ onSelectCaseStudy }: WorkSectionProps) {
   const [activeCategory, setActiveCategory] = useState<WorkCategory>('All');
+  const [isResponsive, setIsResponsive] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth <= 900;
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsResponsive(window.innerWidth <= 900);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const filteredKeys = CASE_STUDY_ORDER.filter((key) => {
     const item: CaseStudy = CASE_STUDIES[key];
@@ -195,6 +212,7 @@ export default function WorkSection({ onSelectCaseStudy }: WorkSectionProps) {
                 key={item.id}
                 item={item}
                 index={index}
+                isResponsive={isResponsive}
                 onSelectCaseStudy={onSelectCaseStudy}
               />
             );

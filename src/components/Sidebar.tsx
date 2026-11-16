@@ -49,10 +49,20 @@ export default function Sidebar({
     return () => clearInterval(timer);
   }, []);
 
-  // Automatically close collapsible menu on view changes
+  // Automatically close collapsible menu on view changes or resize to tablet/desktop
   useEffect(() => {
     setIsMenuOpen(false);
   }, [activeView, currentCaseStudy]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 640 && isMenuOpen) {
+        setIsMenuOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isMenuOpen]);
 
   // Handle escape key to close menu
   useEffect(() => {
@@ -155,6 +165,26 @@ export default function Sidebar({
               </button>
             )}
           </div>
+
+          {/* Tablet Header Navigation: All menu items displayed inline in navbar */}
+          <nav className="sidebar__header-nav" aria-label="Tablet Navigation">
+            {navItems.map((item) => {
+              const isActive = activeView === item.view || (item.view === 'work' && isCaseStudy);
+              return (
+                <button
+                  key={item.view}
+                  type="button"
+                  onClick={() => {
+                    onNavigate(item.view);
+                    setIsMenuOpen(false);
+                  }}
+                  className={isActive ? 'is-active' : ''}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
 
           {/* Ujung Kanan Navbar (Responsive only): Download Button & Hamburger Menu */}
           <div className="sidebar__actions">

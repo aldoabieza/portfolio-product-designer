@@ -148,7 +148,7 @@ export default function App() {
         currentCaseStudy={currentCaseStudy}
         onNavigate={handleNavigate}
         onBack={handleBack}
-        canGoBack={activeView !== 'intro' || !!currentCaseStudy}
+        canGoBack={Boolean(currentCaseStudy)}
         onOpenResume={() => setIsResumeOpen(true)}
       />
 
