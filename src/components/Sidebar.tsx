@@ -111,6 +111,7 @@ export default function Sidebar({
     <>
       <motion.aside
         className={`sidebar ${isMenuOpen ? 'is-menu-open' : ''} ${isCaseStudy ? 'is-case-study' : ''}`}
+        aria-label="Primary navigation"
         initial={{ opacity: 0, x: -16 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -240,8 +241,10 @@ export default function Sidebar({
               {navItems.map((item) => (
                 <button
                   key={item.view}
+                  type="button"
                   onClick={() => onNavigate(item.view)}
                   className={activeView === item.view ? 'is-active' : ''}
+                  aria-current={activeView === item.view ? 'page' : undefined}
                 >
                   {item.label}
                 </button>
@@ -250,8 +253,10 @@ export default function Sidebar({
           ) : (
             <div className="sidebar__case-nav">
               <button
+                type="button"
                 onClick={() => onNavigate('work')}
                 className="sidebar__back hero__company-link"
+                aria-label="Back to Work"
               >
                 <span className="sidebar__back-icon" aria-hidden="true">←</span>
                 <span className="sidebar__back-text">Back</span>
