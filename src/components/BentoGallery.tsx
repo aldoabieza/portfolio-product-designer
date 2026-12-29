@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ZoomIn, ZoomOut, X } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ZoomIn } from 'lucide-react';
 import { SmartImage } from './SmartImage';
+import { ImagePreviewLightbox } from './ImagePreviewLightbox';
 
 export interface BentoPhoto {
   id: string;
@@ -55,7 +56,6 @@ interface BentoGalleryProps {
 
 export function BentoGallery({ photos = BENTO_PHOTOS }: BentoGalleryProps) {
   const [activePhoto, setActivePhoto] = useState<BentoPhoto | null>(null);
-  const [zoomLevel, setZoomLevel] = useState(1);
   const cursorRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const activePhotoRef = useRef<BentoPhoto | null>(null);
@@ -76,31 +76,10 @@ export function BentoGallery({ photos = BENTO_PHOTOS }: BentoGalleryProps) {
     }
   };
 
-  // Close on Escape key
-  useEffect(() => {
-    if (!activePhoto) return;
-    hideCursor();
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActivePhoto(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activePhoto]);
-
-  // Lock scroll when lightbox is opened
   useEffect(() => {
     if (activePhoto) {
-      document.body.style.overflow = 'hidden';
-      setZoomLevel(1);
-    } else {
-      document.body.style.overflow = '';
+      hideCursor();
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
   }, [activePhoto]);
 
   // Smooth floating cursor matching CaseStudyView details portfolio image component
@@ -235,89 +214,18 @@ export function BentoGallery({ photos = BENTO_PHOTOS }: BentoGalleryProps) {
       </div>
 
       {/* Full-resolution Lightbox Inspection Modal */}
-      <AnimatePresence>
-        {activePhoto && (
-          <motion.div
-            className="bento-photo-lightbox"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={() => setActivePhoto(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Photo full preview"
-          >
-            {/* Top Minimalist Controls Toolbar */}
-            <div
-              className="bento-photo-lightbox__toolbar"
-              style={{ justifyContent: 'flex-end' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div
-                className="bento-photo-lightbox__controls"
-                style={{ marginLeft: 'auto' }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setZoomLevel((z) => Math.max(0.6, z - 0.25))}
-                  className="bento-photo-lightbox__btn"
-                  title="Zoom Out"
-                  aria-label="Zoom Out"
-                >
-                  <ZoomOut size={16} />
-                </button>
-                <span className="bento-photo-lightbox__zoom-indicator">
-                  {Math.round(zoomLevel * 100)}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setZoomLevel((z) => Math.min(2.5, z + 0.25))}
-                  className="bento-photo-lightbox__btn"
-                  title="Zoom In"
-                  aria-label="Zoom In"
-                >
-                  <ZoomIn size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActivePhoto(null)}
-                  className="bento-photo-lightbox__btn bento-photo-lightbox__btn--close"
-                  title="Close (Esc)"
-                  aria-label="Close"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </div>
-
-            {/* Viewport Canvas */}
-            <div
-              className="bento-photo-lightbox__viewport"
-              onClick={() => setActivePhoto(null)}
-            >
-              <motion.div
-                className="bento-photo-lightbox__frame"
-                onClick={(e) => e.stopPropagation()}
-                initial={{ scale: 0.94, opacity: 0 }}
-                animate={{ scale: zoomLevel, opacity: 1 }}
-                exit={{ scale: 0.94, opacity: 0 }}
-                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                style={{
-                  backgroundColor: activePhoto.bgTone || 'transparent'
-                }}
-              >
-                <SmartImage
-                  src={activePhoto.imageUrl}
-                  alt={activePhoto.alt}
-                  className="bento-photo-lightbox__img"
-                  reloadDescription="Reload image"
-                />
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ImagePreviewLightbox
+        image={
+          activePhoto
+            ? {
+                url: activePhoto.imageUrl,
+                alt: activePhoto.alt,
+                bgTone: activePhoto.bgTone
+              }
+            : null
+        }
+        onClose={() => setActivePhoto(null)}
+      />
     </div>
   );
 }

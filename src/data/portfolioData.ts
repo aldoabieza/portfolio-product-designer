@@ -81,8 +81,8 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     tools: ['Figma', 'Token Studio', 'Storybook', 'Zeroheight'],
     summary:
       'Standardizing DOKU’s multi-product ecosystem through an enterprise-grade token architecture, accessibility-first component standards, and cross-functional governance.',
-    isOnProgress: true,
     coverImage: '/assets/projects/doku/Cover_DS.png',
+    disableCoverPreview: true,
     stats: [
       { value: '38+', label: 'Digital Products' },
       { value: '98%', label: 'WCAG AA Compliance' },
@@ -99,7 +99,12 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       '/assets/projects/doku/Cover_DS.png',
       '/assets/projects/doku/The Workshop Image.webp',
       '/assets/projects/doku/Missing Component Update.webp',
-      '/assets/projects/doku/doku-product-inconsistency-breakdown.webp'
+      '/assets/projects/doku/doku-product-inconsistency-breakdown.webp',
+      '/assets/aistudio/New_Structure_DS_Team_cecdd4cd.png',
+      '/assets/aistudio/DS_New_Flow_Strategy_ac7b6be8.png',
+      '/assets/projects/doku/flow-audit-components.png',
+      '/assets/aistudio/Screenshot_2026-11-12_at_15.57.54_980b766b.png',
+      '/assets/aistudio/Screenshot_2026-12-17_at_14.35.47_e8494a58.png'
     ],
     metaDetails: {
       platform: 'Web, iOS, Android, Merchant Portal',
@@ -132,7 +137,8 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
           {
             url: '/assets/projects/doku/The Workshop Image.webp',
             caption: 'Design System Vision & Strategy Workshop: Brainstorming vision, mission, pain points, and cross-team alignment',
-            aspect: 'wide'
+            aspect: 'wide',
+            disablePreview: true
           }
         ],
         subSections: [
@@ -159,7 +165,8 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
               {
                 url: '/assets/projects/doku/Missing Component Update.webp',
                 caption: 'Existing component update workflow lacking centralized distribution and sync back to the design system repository',
-                aspect: 'wide'
+                aspect: 'wide',
+                disablePreview: true
               }
             ],
             afterImageQuotes: [
@@ -179,24 +186,169 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         ]
       },
       {
+        number: '',
+        badge: 'How Might We',
+        title: 'How Might We',
+        hmwLayout: 'plain',
+        howMightWe: [
+          {
+            number: '01',
+            title: '01. Component Management Workflow',
+            text: 'How might we establish a structured component management workflow that improves visibility, communication, and synchronization between designers and engineers?'
+          },
+          {
+            number: '02',
+            title: '02. Design Consistency Across Products',
+            text: 'How might we establish consistent design foundations and standards to ensure a unified design experience across products?'
+          }
+        ]
+      },
+      {
         number: '04',
         badge: 'Strategy',
         title: 'Defining the Design System Strategy',
         subSections: [
           {
-            title: 'Create dedicated teams and new flow',
+            title: '01. Build better communication and collaboration',
             isPrimaryTitle: true,
             paragraphs: [
               'We defined dedicated responsibilities and introduced a structured workflow to keep the Design System up to date, simplify maintenance, and improve component reusability across design and engineering teams.'
+            ],
+            blocks: [
+              {
+                title: 'The DS Team Structure & Job Description',
+                images: [
+                  {
+                    url: '/assets/aistudio/New_Structure_DS_Team_cecdd4cd.png',
+                    caption:
+                      'Design System Team Structure & Job Description: Lead Designer (Approver), Me (Driver), and Designers (Contributors 1 & 2) covering component approval, governance, monitoring, and maintenance.',
+                    aspect: 'wide',
+                    disablePreview: true
+                  }
+                ]
+              },
+              {
+                title: 'New Flow Update the Design System',
+                paragraphs: [
+                  'In this flow, designers work on designing a product and collaborate with the DS Team to ensure that the components being created are up to date. During this process, designers may encounter several cases:'
+                ],
+                lists: [
+                  {
+                    type: 'number',
+                    items: [
+                      '**Using existing components from the Design System Library**, which allows designers to use or adjust existing components, depending on the condition of the components required for the project they are currently working on.',
+                      {
+                        text: '**Creating new components and registering them in the Component Registry documentation**, so that other designers can be informed about component updates being created by other designers.',
+                        paragraphs: [
+                          'In addition, at this phase, newly created components cannot be published directly to the DS Library. Instead, they must go through several approval phases:'
+                        ],
+                        subList: {
+                          type: 'bullet',
+                          items: [
+                            'First, **conducted by the Driver/Contributor role**, to check several component criteria, such as patterns, behaviour, use cases, and reusability.',
+                            'Second, **conducted by the Approval role**, to ensure that the components registered in the Component Registry have gone through the validation phase (stable discovery and solution design) before being published to the Design System Library.'
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ],
+                images: [
+                  {
+                    url: '/assets/aistudio/DS_New_Flow_Strategy_ac7b6be8.png',
+                    caption:
+                      'New Flow Update the Design System: End-to-end component lifecycle from DS Library & Component Registry checks, review, Pre-Release tracking, Validation Phase, approval, to Published announcement.',
+                    aspect: 'wide',
+                    scrollable: true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            title: '02. Audit & standardize all the components',
+            isPrimaryTitle: true,
+            blocks: [
+              {
+                title: 'Flow Audit the Components',
+                paragraphs: [
+                  "To identify inconsistencies across DOKU's products, we introduced a structured audit workflow for the DS Team to review existing components across product dashboards."
+                ],
+                images: [
+                  {
+                    url: '/assets/projects/doku/flow-audit-components.png',
+                    caption:
+                      'Flow Audit the Components: Driver and Contributor audit existing components (Variant Components, Behaviour, Foundations), present the report in a standardization workshop approved by the Approval role, enhance/adjust components with complete documentation, and publish Reusable Components to the DS Library.',
+                    aspect: 'wide',
+                    disablePreview: true
+                  }
+                ]
+              },
+              {
+                title: 'From Audit to Standardization',
+                paragraphs: [
+                  'After completing the audit, the DS Team worked collaboratively through a component standardization workshop to review the findings and define standards for component structures, variants, and behaviors. The agreed standards were then implemented and documented in the Design System Library, establishing it as a Single Source of Truth (SSOT) to keep components consistent, well-structured, and easier to maintain.'
+                ]
+              }
+            ],
+            customVariant: 'standardization-tabs'
+          },
+          {
+            title: '03. Re-create the foundation of design system',
+            isPrimaryTitle: true,
+            paragraphs: [
+              'Rebuilding the Design System foundations by establishing core standards for color, spacing, and typography. These standards provide designers with a shared reference to maintain design consistency and help engineers implement designs using predefined specifications.'
+            ],
+            blocks: [
+              {
+                title: 'The New Structure',
+                images: [
+                  {
+                    url: '/assets/aistudio/image_a117cea9.png',
+                    aspect: 'wide',
+                    disablePreview: true
+                  }
+                ]
+              },
+              {
+                title: 'The Implementation',
+                video: {
+                  url: '/assets/aistudio/Screen_Recording_2026-11-24_at_12.29.44_537155df.mov',
+                  title: 'The Implementation'
+                }
+              }
             ]
           }
         ]
+      },
+      {
+        number: '',
+        badge: 'Outcome',
+        title: 'The Result',
+        metrics: [
+          {
+            label: 'Design System Adoption Rate',
+            value: '12.63%'
+          },
+          {
+            label: 'Estimated Design Time Reduction',
+            value: '20.50%'
+          }
+        ],
+        paragraphs: [
+          'The Design System evolved into a more structured and reusable foundation for the design team. With clearer workflows, defined team responsibilities, and standardized components, designers gained a more consistent way to build product experiences.'
+        ]
+      },
+      {
+        number: '',
+        badge: 'Reflection',
+        title: 'Lesson Learned',
+        paragraphs: [
+          'Through this process, I learned the importance of raising awareness among designers and writers about how a design system supports the development process and maintains brand consistency. It also reinforced the importance of strong collaboration in building and evolving a design system.',
+          'With more time, the Design System team would have extended this initiative to engineers and product managers to broaden awareness and gather new perspectives for further development.'
+        ]
       }
-    ],
-    lessonLearned: {
-      title: 'PORTFOLIO IN PROGRESS',
-      text: "I'm continuously refining my portfolio to better showcase my design process, decisions, and impact."
-    }
+    ]
   },
 
   // -------------------------------------------------------------
@@ -231,14 +383,14 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       'Re-architected the entire Storefront information architecture: split Dashboard from the live visual Editor, established multi-device template previews, and streamlined store customization.',
     galleryImages: [
       '/assets/projects/storefront/Cover_Portfolio_Storefront_Fix.webp',
-      '/assets/projects/storefront/AffDiagram_Problem.webp',
-      '/assets/projects/storefront/TokoTalk_Dashboard.webp',
+      '/assets/aistudio/image_data_insight_54ad4d71.png',
+      '/assets/aistudio/image_port_1_d088fdef.png',
       '/assets/projects/storefront/Image_Audit_Features.webp',
       '/assets/projects/storefront/Strength_and_Weakness.webp',
-      '/assets/projects/storefront/Added_New_Products.webp',
-      '/assets/projects/storefront/Grouping_Existing_Features.webp',
+      '/assets/aistudio/port_img_2_f92b5800.png',
+      '/assets/aistudio/port_img_3_3abe907c.png',
       '/assets/projects/storefront/Remove_Features_(2).webp',
-      '/assets/projects/storefront/Organize_Features.webp',
+      '/assets/aistudio/port_img_4_587a517b.png',
       '/assets/projects/storefront/Result_Menus_Structure.webp',
       '/assets/projects/storefront/Existing_Flow_Template.webp',
       '/assets/projects/storefront/New_Flow_Template.webp',
@@ -308,8 +460,8 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         ],
         images: [
           {
-            url: '/assets/projects/storefront/AffDiagram_Problem.webp',
-            caption: 'Affinity Diagram grouping user friction points and core themes',
+            url: '/assets/aistudio/image_data_insight_54ad4d71.png',
+            caption: 'Affinity Diagram grouping user friction points, insights, and action items',
             aspect: 'wide'
           }
         ]
@@ -334,7 +486,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         ],
         images: [
           {
-            url: '/assets/projects/storefront/TokoTalk_Dashboard.webp',
+            url: '/assets/aistudio/image_port_1_d088fdef.png',
             caption: 'Competitive feature analysis of TokoTalk Dashboard and Editor',
             aspect: 'wide'
           }
@@ -380,20 +532,25 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
           'Reseller Products: We have feature advantages that can help sellers sell their products to resellers.',
           "Website Tracking: Our product can monitor customer interactions on every page of the seller's web store, through installed Google Analytics."
         ],
-        hidePointIcons: true
+        hidePointIcons: true,
+        primaryPointTitles: true
       },
       {
         number: '09',
         badge: 'Alignment',
         title: 'Handover Data',
+        primaryPointTitles: true,
+        hidePointIcons: true,
         paragraphs: [
-          'Presenting the research results to the stakeholders. Here are some of their considerations before starting the ideation phase of this project.',
+          'Presenting the research results to the stakeholders. Here are some of their considerations before starting the ideation phase of this project.'
+        ],
+        quotes: [
           'Redesign based on UT result: Due to time constraints in development, stakeholders agreed to overhaul the product based on research data we obtained from UT.',
           'Added some competitor features: The stakeholders have requested us to add a new feature similar to our Funnel Builder, features from competitors, and other features to be added later.'
         ],
         images: [
           {
-            url: '/assets/projects/storefront/Added_New_Products.webp',
+            url: '/assets/aistudio/port_img_2_f92b5800.png',
             caption: 'Feature roadmap decisions and stakeholder scope additions',
             aspect: 'wide'
           }
@@ -417,7 +574,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
             ],
             images: [
               {
-                url: '/assets/projects/storefront/Grouping_Existing_Features.webp',
+                url: '/assets/aistudio/port_img_3_3abe907c.png',
                 caption: 'Grouping existing feature configurations into logical menu domains',
                 aspect: 'wide'
               }
@@ -443,7 +600,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
             ],
             images: [
               {
-                url: '/assets/projects/storefront/Organize_Features.webp',
+                url: '/assets/aistudio/port_img_4_587a517b.png',
                 caption: 'Categorized settings structure between Dashboard and Editor',
                 aspect: 'wide'
               }
@@ -510,19 +667,14 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
             ],
             afterImageParagraphs: [
               "Here are the results from our internal team's testing, because this design can accommodate users in using templates, and the information is very clear."
-            ]
-          },
-          {
-            images: [
+            ],
+            afterImages: [
               {
                 url: '/assets/projects/storefront/Result_Exploration.webp',
                 caption: "Internal team testing result: intuitive card format with device tags",
                 aspect: 'wide',
                 borderless: true
               }
-            ],
-            afterImageParagraphs: [
-              'Then wrapped in a special section, to search for templates based on device/category. And guide information, so that users understand that the template can be used for each device.'
             ]
           },
           {

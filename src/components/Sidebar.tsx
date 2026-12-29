@@ -298,48 +298,49 @@ export default function Sidebar({
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             >
               <div className="sidebar__collapsible-inner">
-                {canGoBack && (
-                  <div className="sidebar__case-nav mb-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (onBack) {
-                          onBack();
-                        } else {
-                          onNavigate('work');
-                        }
-                        setIsMenuOpen(false);
-                      }}
-                      className="sidebar__back hero__company-link"
-                    >
-                      <span className="sidebar__back-icon" aria-hidden="true">←</span>
-                      <span className="sidebar__back-text">Back</span>
-                    </button>
+                {isCaseStudy && currentCaseStudy ? (
+                  <div className="sidebar__case-meta">
+                    <div className="case__meta-item">
+                      <p className="case__meta-label">Role</p>
+                      <p className="case__meta-value">{currentCaseStudy.role}</p>
+                    </div>
+                    <div className="case__meta-item">
+                      <p className="case__meta-label">Platform</p>
+                      <p className="case__meta-value">
+                        {currentCaseStudy.platform || currentCaseStudy.metaDetails?.platform || 'Web & Mobile'}
+                      </p>
+                    </div>
+                    <div className="case__meta-item">
+                      <p className="case__meta-label">Timeline</p>
+                      <p className="case__meta-value">{currentCaseStudy.timeline}</p>
+                    </div>
                   </div>
+                ) : (
+                  <>
+                    {/* Identical design to desktop navigation (.sidebar__nav) */}
+                    <nav className="sidebar__nav" aria-label="Mobile Navigation">
+                      {navItems.map((item) => (
+                        <button
+                          key={item.view}
+                          onClick={() => {
+                            onNavigate(item.view);
+                            setIsMenuOpen(false);
+                          }}
+                          className={activeView === item.view ? 'is-active' : ''}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </nav>
+
+                    {/* Timezone component matching existing desktop sidebar */}
+                    <div className="sidebar__collapsible-footer">
+                      <div className="sidebar__timezone" aria-label="Current Jakarta Time">
+                        Jakarta; {timeString} GMT+7
+                      </div>
+                    </div>
+                  </>
                 )}
-
-                {/* Identical design to desktop navigation (.sidebar__nav) */}
-                <nav className="sidebar__nav" aria-label="Mobile Navigation">
-                  {navItems.map((item) => (
-                    <button
-                      key={item.view}
-                      onClick={() => {
-                        onNavigate(item.view);
-                        setIsMenuOpen(false);
-                      }}
-                      className={activeView === item.view ? 'is-active' : ''}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </nav>
-
-                {/* Timezone component matching existing desktop sidebar */}
-                <div className="sidebar__collapsible-footer">
-                  <div className="sidebar__timezone" aria-label="Current Jakarta Time">
-                    Jakarta; {timeString} GMT+7
-                  </div>
-                </div>
               </div>
             </motion.div>
           )}

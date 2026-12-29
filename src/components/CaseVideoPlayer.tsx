@@ -5,9 +5,14 @@ import { CaseStudyVideo } from '../types';
 interface CaseVideoPlayerProps {
   video: CaseStudyVideo;
   hideHeader?: boolean;
+  hideControls?: boolean;
 }
 
-export const CaseVideoPlayer: React.FC<CaseVideoPlayerProps> = ({ video, hideHeader = false }) => {
+export const CaseVideoPlayer: React.FC<CaseVideoPlayerProps> = ({
+  video,
+  hideHeader = false,
+  hideControls = false
+}) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [hasStarted, setHasStarted] = useState<boolean>(false);
@@ -175,8 +180,8 @@ export const CaseVideoPlayer: React.FC<CaseVideoPlayerProps> = ({ video, hideHea
 
       <div
         className="case__video-container"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        onMouseEnter={hideControls ? undefined : () => setIsHovered(true)}
+        onMouseLeave={hideControls ? undefined : () => setIsHovered(false)}
       >
         {isEmbed ? (
           <iframe
@@ -204,41 +209,43 @@ export const CaseVideoPlayer: React.FC<CaseVideoPlayerProps> = ({ video, hideHea
                 setHasStarted(true);
               }}
               onPause={() => setIsPlaying(false)}
-              className="case__video-element"
-              onClick={togglePlay}
+              className={`case__video-element ${hideControls ? 'case__video-element--no-hover' : ''}`}
+              onClick={hideControls ? undefined : togglePlay}
               aria-label={video.caption || video.title || 'Product interaction demo video'}
             />
 
             {/* Bottom Control Bar */}
-            <div className={`case__video-controls ${isHovered ? 'case__video-controls--visible' : ''}`}>
-              <div className="case__video-progress-bar" aria-hidden="true">
-                <div
-                  className="case__video-progress-fill"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
+            {!hideControls && (
+              <div className={`case__video-controls ${isHovered ? 'case__video-controls--visible' : ''}`}>
+                <div className="case__video-progress-bar" aria-hidden="true">
+                  <div
+                    className="case__video-progress-fill"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
 
-              <div className="case__video-controls-row">
-                <div className="case__video-controls-left">
-                  <button
-                    type="button"
-                    onClick={togglePlay}
-                    className="case__video-btn"
-                    aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                  >
-                    {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleRestart}
-                    className="case__video-btn"
-                    aria-label="Restart video from beginning"
-                  >
-                    <RotateCcw size={14} />
-                  </button>
+                <div className="case__video-controls-row">
+                  <div className="case__video-controls-left">
+                    <button
+                      type="button"
+                      onClick={togglePlay}
+                      className="case__video-btn"
+                      aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                    >
+                      {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRestart}
+                      className="case__video-btn"
+                      aria-label="Restart video from beginning"
+                    >
+                      <RotateCcw size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </>
         )}
       </div>

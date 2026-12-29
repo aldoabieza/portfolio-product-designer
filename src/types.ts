@@ -30,9 +30,15 @@ export interface CaseStudyCallout {
   text: string;
 }
 
+export interface CaseStudyListItem {
+  text: string;
+  paragraphs?: string[];
+  subList?: CaseStudyList;
+}
+
 export interface CaseStudyList {
   type: 'bullet' | 'number';
-  items: string[];
+  items: (string | CaseStudyListItem)[];
 }
 
 export interface CaseStudyVideo {
@@ -50,9 +56,11 @@ export interface SubSectionBlock {
   title?: string;
   isPrimaryTitle?: boolean;
   paragraphs?: string[];
+  lists?: CaseStudyList[];
   images?: CaseStudyImage[];
   afterImageParagraphs?: string[];
   afterImages?: CaseStudyImage[];
+  video?: CaseStudyVideo;
 }
 
 export interface CaseStudySubSection {
@@ -73,11 +81,12 @@ export interface CaseStudySubSection {
   video?: CaseStudyVideo;
   videos?: CaseStudyVideo[];
   afterImageQuotes?: string[];
-  customVariant?: 'inconsistency-cards';
+  customVariant?: 'inconsistency-cards' | 'standardization-tabs';
 }
 
 export interface CaseStudyHmwCard {
   number: string;
+  title?: string;
   text: string;
 }
 
@@ -86,6 +95,10 @@ export interface CaseStudyImage {
   caption?: string;
   aspect?: 'wide' | 'video' | 'standard' | 'auto';
   borderless?: boolean;
+  hideContainerBorder?: boolean;
+  disablePreview?: boolean;
+  scrollable?: boolean;
+  mediaType?: 'image' | 'video';
 }
 
 export interface CaseStudySection {
@@ -105,6 +118,7 @@ export interface CaseStudySection {
   primaryPointTitles?: boolean;
   isPrimaryTitle?: boolean;
   howMightWe?: CaseStudyHmwCard[];
+  hmwLayout?: 'cards' | 'plain';
   callouts?: CaseStudyCallout[];
   lists?: CaseStudyList[];
   subSections?: CaseStudySubSection[];
@@ -113,7 +127,7 @@ export interface CaseStudySection {
   imagesBeforePoints?: boolean;
   video?: CaseStudyVideo;
   videos?: CaseStudyVideo[];
-  customVariant?: 'inconsistency-cards';
+  customVariant?: 'inconsistency-cards' | 'standardization-tabs';
   comparison?: {
     beforeTitle?: string;
     beforeText?: string;
@@ -143,6 +157,7 @@ export interface CaseStudy {
   summary: string;
   coverImage: string;
   coverObjectPosition?: string;
+  disableCoverPreview?: boolean;
   stats: StatMetric[];
   overview: string;
   problem: string;

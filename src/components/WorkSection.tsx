@@ -113,7 +113,7 @@ function WorkCard({ item, index, isResponsive, onSelectCaseStudy }: WorkCardProp
             reloadDescription="Reload image"
           />
 
-          {(item.isOnProgress || item.id === 'doku') && (
+          {item.isOnProgress && (
             <div className="work-item__overlay" aria-label="On Progress project">
               <div className="work-item__progress-badge">
                 <span className="work-item__progress-dot" aria-hidden="true" />

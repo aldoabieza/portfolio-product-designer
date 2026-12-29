@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Info, ChevronsRight, X, ZoomIn, ZoomOut, Clock, RotateCcw } from 'lucide-react';
-import { CaseStudy, CaseStudyImage } from '../types';
+import { motion } from 'motion/react';
+import { Info, ChevronsRight, ZoomIn, Clock, RotateCcw } from 'lucide-react';
+import { CaseStudy, CaseStudyImage, CaseStudyList } from '../types';
 import { CASE_STUDIES, CASE_STUDY_ORDER } from '../data/portfolioData';
 import { InconsistencyCards } from './InconsistencyCards';
 import { CaseVideoPlayer } from './CaseVideoPlayer';
 import { SmartImage } from './SmartImage';
+import { ImagePreviewLightbox } from './ImagePreviewLightbox';
+import { StandardizationResultsTabs } from './StandardizationResultsTabs';
 
 
 interface CaseStudyViewProps {
@@ -26,12 +28,64 @@ function CaseImageItem({ img, title, index, onExpand }: CaseImageProps) {
   const [currentSrc, setCurrentSrc] = useState(img.url);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [isPanning, setIsPanning] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const panStateRef = useRef<{
+    active: boolean;
+    moved: boolean;
+    startX: number;
+    startY: number;
+    scrollLeft: number;
+    scrollTop: number;
+  }>({
+    active: false,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    scrollLeft: 0,
+    scrollTop: 0
+  });
 
   useEffect(() => {
     setCurrentSrc(img.url);
     setLoadFailed(false);
     setAttempt(0);
   }, [img.url]);
+
+  useEffect(() => {
+    if (!img.scrollable) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!panStateRef.current.active || !scrollContainerRef.current) return;
+      const dx = e.clientX - panStateRef.current.startX;
+      const dy = e.clientY - panStateRef.current.startY;
+      if (!panStateRef.current.moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+        panStateRef.current.moved = true;
+        setIsPanning(true);
+      }
+      if (panStateRef.current.moved) {
+        scrollContainerRef.current.scrollLeft = panStateRef.current.scrollLeft - dx;
+        scrollContainerRef.current.scrollTop = panStateRef.current.scrollTop - dy;
+      }
+    };
+
+    const handleMouseUp = () => {
+      if (!panStateRef.current.active) return;
+      panStateRef.current.active = false;
+      setIsPanning(false);
+      // Reset moved flag after click event phase completes
+      requestAnimationFrame(() => {
+        panStateRef.current.moved = false;
+      });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [img.scrollable]);
 
   const getNextFallback = (url: string, attemptCount: number): string | null => {
     const encoded = encodeURI(url);
@@ -139,30 +193,129 @@ function CaseImageItem({ img, title, index, onExpand }: CaseImageProps) {
     );
   }
 
+  const isPreviewDisabled = Boolean(img.disablePreview);
+  const isScrollable = Boolean(img.scrollable);
+
+  const handleContainerMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isScrollable || e.button !== 0 || !scrollContainerRef.current) return;
+    const container = scrollContainerRef.current;
+    const rect = container.getBoundingClientRect();
+    // Do not intercept native scrollbar track interactions
+    if (e.clientX > rect.left + container.clientWidth || e.clientY > rect.top + container.clientHeight) {
+      return;
+    }
+    e.preventDefault();
+    panStateRef.current = {
+      active: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: container.scrollLeft,
+      scrollTop: container.scrollTop
+    };
+  };
+
+  const handleFigureClick = () => {
+    if (isPreviewDisabled) return;
+    if (isScrollable && panStateRef.current.moved) {
+      panStateRef.current.moved = false;
+      return;
+    }
+    onExpand({ ...img, url: currentSrc });
+  };
+
   return (
     <figure
-      className="case__image-figure"
-      role="button"
-      tabIndex={0}
-      aria-label={`Expand visual: ${img.caption || `${title} visual ${index + 1}`}`}
-      onClick={() => onExpand({ ...img, url: currentSrc })}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onExpand({ ...img, url: currentSrc });
-        }
-      }}
+      className={`case__image-figure ${isPreviewDisabled ? 'case__image-figure--static' : ''} ${
+        isScrollable ? 'case__image-figure--scrollable' : ''
+      } ${isPanning ? 'is-panning' : ''}`}
+      role={isPreviewDisabled ? undefined : 'button'}
+      tabIndex={isPreviewDisabled ? undefined : 0}
+      aria-label={isPreviewDisabled ? undefined : `Expand visual: ${img.caption || `${title} visual ${index + 1}`}`}
+      onClick={isPreviewDisabled ? undefined : handleFigureClick}
+      onKeyDown={
+        isPreviewDisabled
+          ? undefined
+          : (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onExpand({ ...img, url: currentSrc });
+              }
+            }
+      }
     >
-      <div className="case__image-container">
-        <img
-          src={currentSrc}
-          alt={img.caption || `${title} visual ${index + 1}`}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={handleError}
-        />
+      <div
+        ref={isScrollable ? scrollContainerRef : undefined}
+        onMouseDown={isScrollable ? handleContainerMouseDown : undefined}
+        className={`case__image-container ${
+          isScrollable
+            ? 'case__image-container--scrollable'
+            : img.hideContainerBorder
+            ? 'case__image-container--no-border'
+            : ''
+        }`}
+      >
+        {isScrollable ? (
+          <div className="case__image-scroll-inner">
+            <img
+              src={currentSrc}
+              alt={img.caption || `${title} visual ${index + 1}`}
+              loading="lazy"
+              draggable={false}
+              referrerPolicy="no-referrer"
+              onError={handleError}
+            />
+          </div>
+        ) : (
+          <img
+            src={currentSrc}
+            alt={img.caption || `${title} visual ${index + 1}`}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={handleError}
+          />
+        )}
       </div>
     </figure>
+  );
+}
+
+function renderRichText(text: string): React.ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="case__text-bold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function renderCaseList(lst: CaseStudyList, key: number): React.ReactNode {
+  const Tag = lst.type === 'number' ? 'ol' : 'ul';
+  const className = lst.type === 'number' ? 'case__numbered-list' : 'case__bulleted-list';
+  return (
+    <Tag key={key} className={className}>
+      {lst.items.map((item, iIndex) => {
+        if (typeof item === 'string') {
+          return <li key={iIndex}>{renderRichText(item)}</li>;
+        }
+        return (
+          <li key={iIndex}>
+            <div>{renderRichText(item.text)}</div>
+            {item.paragraphs && item.paragraphs.map((p, pIdx) => (
+              <p key={pIdx} className="case__list-item-paragraph">
+                {renderRichText(p)}
+              </p>
+            ))}
+            {item.subList && renderCaseList(item.subList, iIndex)}
+          </li>
+        );
+      })}
+    </Tag>
   );
 }
 
@@ -251,7 +404,7 @@ export default function CaseStudyView({
   onSelectCaseStudy
 }: CaseStudyViewProps) {
   const [activeImage, setActiveImage] = useState<CaseStudyImage | null>(null);
-  const [isZoomed, setIsZoomed] = useState(false);
+  const [cursorLabel, setCursorLabel] = useState<string>('preview image');
   const cursorRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const activeImageRef = useRef<CaseStudyImage | null>(null);
@@ -272,20 +425,11 @@ export default function CaseStudyView({
     }
   };
 
-  // Keyboard shortcut (Escape) for lightbox
+  // Hide custom cursor when lightbox is active
   useEffect(() => {
-    if (!activeImage) return;
-    setIsZoomed(false);
-    hideCursor();
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveImage(null);
-        setIsZoomed(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    if (activeImage) {
+      hideCursor();
+    }
   }, [activeImage]);
 
   // Robust Global Pointer & Scroll Listeners for the preview cursor pill
@@ -305,9 +449,32 @@ export default function CaseStudyView({
         return;
       }
 
-      // Check if the pointer target is strictly inside a .case__image-figure or .case__cover
-      const target = (e.target as Element | null)?.closest?.('.case__image-figure, .case__cover');
+      const isInsideActivePan = Boolean((e.target as Element | null)?.closest?.('.case__image-figure--scrollable.is-panning'));
+      if (isInsideActivePan) {
+        hideCursor();
+        return;
+      }
+
+      // Check if pointer is over a scrollable container's scrollbar track (leave native cursor visible)
+      const scrollableContainer = (e.target as Element | null)?.closest?.('.case__image-container--scrollable') as HTMLElement | null;
+      if (scrollableContainer) {
+        const rect = scrollableContainer.getBoundingClientRect();
+        if (
+          e.clientX > rect.left + scrollableContainer.clientWidth ||
+          e.clientY > rect.top + scrollableContainer.clientHeight
+        ) {
+          hideCursor();
+          return;
+        }
+      }
+
+      // Check if the pointer target is strictly inside a previewable .case__image-figure or .case__cover
+      const target = (e.target as Element | null)?.closest?.(
+        '.case__image-figure:not(.case__image-figure--static), .case__cover:not(.case__cover--static)'
+      );
       if (target && sectionRef.current?.contains(target)) {
+        const label = target.getAttribute('data-preview-label') || 'preview image';
+        setCursorLabel(label);
         showCursor(e.clientX, e.clientY);
       } else {
         hideCursor();
@@ -321,8 +488,23 @@ export default function CaseStudyView({
         return;
       }
       const el = document.elementFromPoint(lastPosRef.current.x, lastPosRef.current.y);
-      const target = el?.closest?.('.case__image-figure, .case__cover');
+      const scrollableContainer = el?.closest?.('.case__image-container--scrollable') as HTMLElement | null;
+      if (scrollableContainer) {
+        const rect = scrollableContainer.getBoundingClientRect();
+        if (
+          lastPosRef.current.x > rect.left + scrollableContainer.clientWidth ||
+          lastPosRef.current.y > rect.top + scrollableContainer.clientHeight
+        ) {
+          hideCursor();
+          return;
+        }
+      }
+      const target = el?.closest?.(
+        '.case__image-figure:not(.case__image-figure--static), .case__cover:not(.case__cover--static)'
+      );
       if (target && sectionRef.current?.contains(target)) {
+        const label = target.getAttribute('data-preview-label') || 'preview image';
+        setCursorLabel(label);
         showCursor(lastPosRef.current.x, lastPosRef.current.y);
       } else {
         hideCursor();
@@ -381,24 +563,32 @@ export default function CaseStudyView({
 
       {/* Cover Image */}
       <motion.div
-        className="case__cover"
+        className={`case__cover ${caseStudy.disableCoverPreview ? 'case__cover--static' : ''}`}
         initial={{ opacity: 0, y: 32, scale: 0.98 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        onClick={() => {
-          setActiveImage({ url: caseStudy.coverImage, caption: caseStudy.title });
-        }}
-        style={{ cursor: 'zoom-in' }}
-        role="button"
-        tabIndex={0}
-        aria-label={`Expand cover visual: ${caseStudy.title}`}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setActiveImage({ url: caseStudy.coverImage, caption: caseStudy.title });
-          }
-        }}
+        onClick={
+          caseStudy.disableCoverPreview
+            ? undefined
+            : () => {
+                setActiveImage({ url: caseStudy.coverImage, caption: caseStudy.title });
+              }
+        }
+        style={caseStudy.disableCoverPreview ? undefined : { cursor: 'zoom-in' }}
+        role={caseStudy.disableCoverPreview ? undefined : 'button'}
+        tabIndex={caseStudy.disableCoverPreview ? undefined : 0}
+        aria-label={caseStudy.disableCoverPreview ? undefined : `Expand cover visual: ${caseStudy.title}`}
+        onKeyDown={
+          caseStudy.disableCoverPreview
+            ? undefined
+            : (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveImage({ url: caseStudy.coverImage, caption: caseStudy.title });
+                }
+              }
+        }
       >
         <SmartImage
           src={caseStudy.coverImage}
@@ -423,6 +613,18 @@ export default function CaseStudyView({
               {section.title && (
                 <div className="case__section-header">
                   <h4 className={`case__section-title ${section.isPrimaryTitle ? 'case__section-title--primary' : ''}`}>{section.title}</h4>
+                </div>
+              )}
+
+              {/* Section Summary Metrics */}
+              {section.metrics && section.metrics.length > 0 && (
+                <div className="case__section-metrics">
+                  {section.metrics.map((metric, mIndex) => (
+                    <div key={mIndex} className="std-tabs__metric-card">
+                      <span className="std-tabs__metric-label">{metric.label}</span>
+                      <span className="std-tabs__metric-value">{metric.value}</span>
+                    </div>
+                  ))}
                 </div>
               )}
 
@@ -459,21 +661,7 @@ export default function CaseStudyView({
               {/* Section Lists */}
               {section.lists && section.lists.length > 0 && (
                 <div className="case__lists">
-                  {section.lists.map((lst, lIndex) => (
-                    lst.type === 'number' ? (
-                      <ol key={lIndex} className="case__numbered-list">
-                        {lst.items.map((item, iIndex) => (
-                          <li key={iIndex}>{item}</li>
-                        ))}
-                      </ol>
-                    ) : (
-                      <ul key={lIndex} className="case__bulleted-list">
-                        {lst.items.map((item, iIndex) => (
-                          <li key={iIndex}>{item}</li>
-                        ))}
-                      </ul>
-                    )
-                  ))}
+                  {section.lists.map((lst, lIndex) => renderCaseList(lst, lIndex))}
                 </div>
               )}
 
@@ -523,20 +711,37 @@ export default function CaseStudyView({
                 </div>
               )}
 
-              {/* How Might We Cards */}
+              {/* How Might We Items (plain or cards) */}
               {section.howMightWe && section.howMightWe.length > 0 && (
-                <div
-                  className="case__hmw-grid"
-                  role="list"
-                  aria-label={section.title ? `${section.title} cards` : 'How Might We cards'}
-                >
-                  {section.howMightWe.map((hmw, hIndex) => (
-                    <article key={hIndex} className="case__hmw-card" role="listitem">
-                      <span className="case__hmw-number" aria-hidden="true">{hmw.number}</span>
-                      <p className="case__hmw-text">{hmw.text}</p>
-                    </article>
-                  ))}
-                </div>
+                section.hmwLayout === 'plain' ? (
+                  <div
+                    className="case__hmw-plain-list"
+                    role="list"
+                    aria-label={section.title || 'How Might We'}
+                  >
+                    {section.howMightWe.map((hmw, hIndex) => (
+                      <div key={hIndex} className="case__hmw-plain-item" role="listitem">
+                        {hmw.title && (
+                          <h5 className="case__hmw-plain-title">{hmw.title}</h5>
+                        )}
+                        <p className="case__hmw-plain-text">{hmw.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    className="case__hmw-grid"
+                    role="list"
+                    aria-label={section.title ? `${section.title} cards` : 'How Might We cards'}
+                  >
+                    {section.howMightWe.map((hmw, hIndex) => (
+                      <article key={hIndex} className="case__hmw-card" role="listitem">
+                        <span className="case__hmw-number" aria-hidden="true">{hmw.number}</span>
+                        <p className="case__hmw-text">{hmw.text}</p>
+                      </article>
+                    ))}
+                  </div>
+                )
               )}
 
               {/* Custom Variant: Inconsistency Cards */}
@@ -576,21 +781,7 @@ export default function CaseStudyView({
               {/* Section Lists (rendered below image paragraphs) */}
               {section.afterImageLists && section.afterImageLists.length > 0 && (
                 <div className="case__lists case__lists--after-image">
-                  {section.afterImageLists.map((lst, lIndex) => (
-                    lst.type === 'number' ? (
-                      <ol key={lIndex} className="case__numbered-list">
-                        {lst.items.map((item, iIndex) => (
-                          <li key={iIndex}>{item}</li>
-                        ))}
-                      </ol>
-                    ) : (
-                      <ul key={lIndex} className="case__bulleted-list">
-                        {lst.items.map((item, iIndex) => (
-                          <li key={iIndex}>{item}</li>
-                        ))}
-                      </ul>
-                    )
-                  ))}
+                  {section.afterImageLists.map((lst, lIndex) => renderCaseList(lst, lIndex))}
                 </div>
               )}
 
@@ -680,21 +871,7 @@ export default function CaseStudyView({
                       )}
                       {sub.lists && sub.lists.length > 0 && (
                         <div className="case__lists">
-                          {sub.lists.map((lst, lIndex) => (
-                            lst.type === 'number' ? (
-                              <ol key={lIndex} className="case__numbered-list">
-                                {lst.items.map((item, iIndex) => (
-                                  <li key={iIndex}>{item}</li>
-                                ))}
-                              </ol>
-                            ) : (
-                              <ul key={lIndex} className="case__bulleted-list">
-                                {lst.items.map((item, iIndex) => (
-                                  <li key={iIndex}>{item}</li>
-                                ))}
-                              </ul>
-                            )
-                          ))}
+                          {sub.lists.map((lst, lIndex) => renderCaseList(lst, lIndex))}
                         </div>
                       )}
                       {sub.images && sub.images.length > 0 && (
@@ -745,6 +922,11 @@ export default function CaseStudyView({
                                   {renderParagraphs(block.paragraphs, false)}
                                 </div>
                               )}
+                              {block.lists && block.lists.length > 0 && (
+                                <div className="case__lists">
+                                  {block.lists.map((lst, lIndex) => renderCaseList(lst, lIndex))}
+                                </div>
+                              )}
                               {block.images && block.images.length > 0 && (
                                 <div className="case__section-images case__section-images--vertical">
                                   {block.images.map((img, iIndex) => (
@@ -776,6 +958,11 @@ export default function CaseStudyView({
                                   ))}
                                 </div>
                               )}
+                              {block.video && (
+                                <div className="case__section-video-wrapper">
+                                  <CaseVideoPlayer video={block.video} hideHeader />
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -795,6 +982,11 @@ export default function CaseStudyView({
                               caption: caption || 'Cross-Product Inconsistency Breakdown'
                             })
                           }
+                        />
+                      )}
+                      {sub.customVariant === 'standardization-tabs' && (
+                        <StandardizationResultsTabs
+                          onExpand={(item) => setActiveImage(item)}
                         />
                       )}
                       {/* Sub-section Video (rendered below relocated description) */}
@@ -922,65 +1114,19 @@ export default function CaseStudyView({
       </div>
 
       {/* Fullscreen Lightbox for Figure Inspection */}
-      <AnimatePresence>
-        {activeImage && (
-          <motion.div
-            className={`case__lightbox ${isZoomed ? 'case__lightbox--zoomed' : ''}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => {
-              setActiveImage(null);
-              setIsZoomed(false);
-            }}
-          >
-            {/* Top Lightbox Actions */}
-            <div className="case__lightbox-toolbar" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className="case__lightbox-zoom-btn"
-                onClick={() => setIsZoomed((prev) => !prev)}
-                aria-label={isZoomed ? "Fit to screen" : "View 100% actual size"}
-                title={isZoomed ? "Fit to screen" : "View 100% actual size"}
-              >
-                {isZoomed ? <ZoomOut size={15} /> : <ZoomIn size={15} />}
-                <span>{isZoomed ? 'Fit to Screen' : '100% Actual Size'}</span>
-              </button>
-
-              <button
-                type="button"
-                className="case__lightbox-close"
-                onClick={() => {
-                  setActiveImage(null);
-                  setIsZoomed(false);
-                }}
-                aria-label="Close image preview"
-                title="Close (Esc)"
-              >
-                <X size={20} strokeWidth={2.2} />
-              </button>
-            </div>
-
-            <motion.div
-              className={`case__lightbox-dialog ${isZoomed ? 'case__lightbox-dialog--zoomed' : ''}`}
-              initial={{ scale: 0.98, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.98, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <img
-                src={activeImage.url}
-                alt={activeImage.caption || 'Project visual'}
-                referrerPolicy="no-referrer"
-                className={`case__lightbox-img ${isZoomed ? 'case__lightbox-img--zoomed' : ''}`}
-                onClick={() => setIsZoomed((prev) => !prev)}
-                title={isZoomed ? 'Click to fit to screen' : 'Click to view 100% full details'}
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ImagePreviewLightbox
+        image={
+          activeImage
+            ? {
+                url: activeImage.url,
+                alt: activeImage.caption || 'Project visual',
+                title: activeImage.caption,
+                mediaType: activeImage.mediaType
+              }
+            : null
+        }
+        onClose={() => setActiveImage(null)}
+      />
 
       {/* Case Footer Navigation */}
       <footer className="case__footer">
@@ -1027,7 +1173,7 @@ export default function CaseStudyView({
           <span className="case__preview-cursor-icon">
             <ZoomIn size={15} strokeWidth={2.4} />
           </span>
-          <span className="case__preview-cursor-text">preview image</span>
+          <span className="case__preview-cursor-text">{cursorLabel}</span>
         </div>
       </div>
     </section>

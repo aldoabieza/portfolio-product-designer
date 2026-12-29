@@ -254,7 +254,7 @@ function BehaviourVideoSection({ designer }: { designer: DesignerData }) {
   return (
     <div className="flex flex-col w-full">
       <div className="case__section-video-wrapper !mt-0 !border-0">
-        <CaseVideoPlayer video={videoData} hideHeader />
+        <CaseVideoPlayer video={videoData} hideHeader hideControls />
       </div>
     </div>
   );
